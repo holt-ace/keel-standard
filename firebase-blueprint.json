@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "Credential": {
+      "title": "Credential",
+      "description": "A credential document uploaded by the admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the file."
+        },
+        "type": {
+          "type": "string",
+          "description": "The MIME type of the file."
+        },
+        "data": {
+          "type": "string",
+          "description": "The base64 encoded data of the file."
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the credential was uploaded."
+        }
+      },
+      "required": ["name", "type", "data", "uploadedAt"]
+    },
+    "ProfileImage": {
+      "title": "ProfileImage",
+      "description": "A profile image uploaded by the admin.",
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "description": "The base64 encoded data of the image."
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the image was uploaded."
+        }
+      },
+      "required": ["data", "uploadedAt"]
+    },
+    "QuoteRequest": {
+      "title": "QuoteRequest",
+      "description": "A quote request submitted by a user.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "vesselName": { "type": "string" },
+        "vesselLength": { "type": "string" },
+        "vesselType": { "type": "string" },
+        "vesselMake": { "type": "string" },
+        "vesselReg": { "type": "string" },
+        "departurePort": { "type": "string" },
+        "destinationPort": { "type": "string" },
+        "departureDate": { "type": "string" },
+        "arrivalDate": { "type": "string" },
+        "estimateData": { "type": "object" },
+        "readiness": { "type": "object" },
+        "termsAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A general or partnership inquiry submitted by a user.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "companyName": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/credentials/{credentialId}": {
+      "schema": {
+        "$ref": "Credential"
+      },
+      "description": "Stores the credentials uploaded by the admin."
+    },
+    "/profile_images/{imageId}": {
+      "schema": {
+        "$ref": "ProfileImage"
+      },
+      "description": "Stores the profile images uploaded by the admin."
+    },
+    "/quote_requests/{requestId}": {
+      "schema": {
+        "$ref": "QuoteRequest"
+      },
+      "description": "Stores quote requests submitted by users."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "Inquiry"
+      },
+      "description": "Stores general and partnership inquiries submitted by users."
+    }
+  }
+}

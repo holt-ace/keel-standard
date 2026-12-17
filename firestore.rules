@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: credentials
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, < 200 chars) - The name of the file
+    //   - type: string (required, < 50 chars) - The MIME type of the file
+    //   - data: string (required, < 1.5MB) - The base64 encoded data
+    //   - uploadedAt: timestamp (required) - When it was uploaded
+    //
+    // Collection: profile_images
+    // Document ID: auto-generated
+    // Fields:
+    //   - data: string (required, < 1.5MB) - The base64 encoded data
+    //   - uploadedAt: timestamp (required) - When it was uploaded
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == 'ace@keelstandard.com' && request.auth.token.email_verified == true;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidCredential() {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields(['name', 'type', 'data', 'uploadedAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.type is string && data.type.size() >= 0 && data.type.size() < 100 &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 2000000 &&
+             data.uploadedAt == request.time;
+    }
+
+    function isValidProfileImage() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['data', 'uploadedAt']) &&
+             data.keys().hasOnly(['data', 'uploadedAt', 'order']) &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 2000000 &&
+             data.uploadedAt == request.time &&
+             (!('order' in data) || data.order is number);
+    }
+
+    function isValidProfileImageUpdate() {
+      let data = request.resource.data;
+      return data.diff(resource.data).affectedKeys().hasOnly(['order']) &&
+             data.order is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /credentials/{credentialId} {
+      // Anyone can read the credentials
+      allow read: if true;
+      
+      // Only the admin can create and delete
+      allow create: if isAdmin() && isValidCredential();
+      allow update: if false; // Credentials are not updated, only created/deleted
+      allow delete: if isAdmin();
+    }
+
+    match /profile_images/{imageId} {
+      // Anyone can read the profile images
+      allow read: if true;
+      
+      // Only the admin can create and delete
+      allow create: if isAdmin() && isValidProfileImage();
+      allow update: if isAdmin() && isValidProfileImageUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /quote_requests/{requestId} {
+      allow create: if true; // Anyone can submit a quote request
+      allow read, update, delete: if isAdmin(); // Only admin can read/manage them
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if true; // Anyone can submit an inquiry
+      allow read, update, delete: if isAdmin(); // Only admin can read/manage them
+    }
+  }
+}
